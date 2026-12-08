@@ -69,5 +69,10 @@ function closeModal(){document.querySelector('#modalBackdrop').classList.remove(
 async function submitForm(e){e.preventDefault();const f=e.currentTarget;const d=Object.fromEntries(new FormData(f).entries());if(!d.consent){toast('É necessário aceitar o tratamento dos dados para enviar o pedido.');return;}const kind=f.dataset.kind;const table=kind==='proposal'?'proposal_requests':kind==='internship'?'internship_interest':'contact_messages';const payload={name:d.name,email:d.email,phone:d.phone||null,organization:d.organization||null,message:d.message,source:'website',consent:true,...(d.interest?{interest:d.interest}:{})};const btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='A enviar...';try{await submitLead(table,payload);document.querySelector('#modalContent').innerHTML=`<div class="success-state">${icon('check-circle-2')}<h2 id="modalTitle">Pedido enviado</h2><p>Obrigado pelo contacto. O seu pedido foi registado com sucesso.</p><button class="btn btn-primary" id="doneBtn">Fechar</button></div>`;document.querySelector('#doneBtn').addEventListener('click',closeModal);createIcons({icons});}catch(err){btn.disabled=false;btn.innerHTML='Tentar novamente';toast(err.message||'Não foi possível enviar o pedido.');}}
 let toastTimer;function toast(msg){const el=document.querySelector('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),4500);}
 async function loadPublicSettings(){ if(!supabaseConfigured) return; try { const {data,error}=await supabase.from('site_content').select('content').eq('id','homepage').maybeSingle(); if(!error && data?.content){ cfg={...cfg,...data.content, socials:{...cfg.socials,...(data.content.socials||{})}}; } } catch(e){ console.warn('Site settings not loaded',e); } }
-await loadPublicSettings();
-render();
+async function initializeWebsite() {
+  await loadPublicSettings();
+  render();
+}
+
+initializeWebsite();
+
