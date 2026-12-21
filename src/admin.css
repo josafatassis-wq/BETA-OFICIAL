@@ -1,1 +1,338 @@
 :root{font-family:Inter,Arial,sans-serif;color:#10264c;background:#f4f7fc}*{box-sizing:border-box}body{margin:0}.admin-shell{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 80% 10%,#0b5bb9,#061a40 55%,#020d24)}.admin-card{width:min(420px,100%);background:#fff;border-radius:20px;padding:36px;box-shadow:0 25px 80px #0004}.admin-icon{width:52px;height:52px;border-radius:15px;background:#eaf3ff;color:#0967e8;display:grid;place-items:center;margin-bottom:20px}.admin-icon svg{width:27px}.admin-kicker{font-size:10px;letter-spacing:1.6px;color:#0873ed;font-weight:800}.admin-card h1{font-size:28px;margin:8px 0}.admin-card p{font-size:13px;color:#65748b;line-height:1.5}.admin-card form{display:grid;gap:14px;margin-top:22px}.admin-card label,.editor-card label{display:grid;gap:7px;font-size:12px;font-weight:700}.admin-card input{padding:12px;border:1px solid #d8e2f0;border-radius:9px;font:inherit}.admin-primary,.admin-secondary{border:0;border-radius:9px;padding:12px 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:12px;cursor:pointer}.admin-primary{background:linear-gradient(110deg,#00bdf4,#075cf2);color:#fff}.admin-primary svg,.admin-secondary svg{width:16px}.back-link{display:block;margin-top:20px;text-align:center;color:#1269dc;font-size:12px}.admin-alert,.admin-alert-global{background:#fff3f0;border:1px solid #ffd2c8;color:#a83c24;border-radius:9px;padding:11px;font-size:11px;line-height:1.5}.admin-layout{min-height:100vh;display:grid;grid-template-columns:250px 1fr}.admin-sidebar{background:#061a40;color:#fff;padding:24px 16px;display:flex;flex-direction:column;gap:12px}.admin-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:12px;padding:4px 8px 28px}.admin-brand>svg{width:30px;height:30px;color:#16c9ff}.admin-brand span{display:flex;flex-direction:column;gap:4px}.admin-brand small{font-size:8px;letter-spacing:2px;color:#76a6df}.admin-sidebar>a,.side-bottom button{display:flex;align-items:center;gap:11px;padding:12px;border-radius:9px;color:#d9e9ff;font-size:12px}.admin-sidebar>a svg,.side-bottom button svg{width:17px}.admin-sidebar .side-active{background:#0c438c;color:#fff}.side-bottom{margin-top:auto;border-top:1px solid #ffffff24;padding:18px 8px 0;display:grid;gap:10px}.side-bottom span{font-size:10px;color:#a9c4e8;overflow-wrap:anywhere}.side-bottom button{background:transparent;border:1px solid #ffffff30;cursor:pointer}.admin-main{padding:34px clamp(20px,4vw,60px);max-width:1500px;width:100%}.admin-main header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}.admin-main h1{font-size:30px;margin:7px 0}.admin-main header p,.section-head p{font-size:12px;color:#687891}.preview-link{font-size:12px;color:#0868e7;font-weight:700}.admin-section{margin-bottom:28px}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.section-head h2{font-size:17px;margin:0}.editor-card{background:#fff;border:1px solid #e1e9f4;border-radius:14px;padding:20px;box-shadow:0 6px 20px #0c2a5410}.editor-card textarea{min-height:360px;width:100%;resize:vertical;border:1px solid #dbe5f2;border-radius:9px;padding:15px;font:12px/1.6 ui-monospace,monospace;color:#15345e;background:#fbfdff}.editor-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}.editor-foot span{font-size:10px;color:#78869a}.admin-secondary{background:#fff;border:1px solid #d5e1f1;color:#17416f}.requests-table{background:#fff;border:1px solid #e1e9f4;border-radius:14px;padding:18px;font-size:12px}.requests-table h3{font-size:13px;margin:14px 0 8px}.request-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.request-list article{border:1px solid #e3ebf6;border-radius:10px;padding:12px}.request-list b,.request-list span,.request-list small{display:block}.request-list span,.request-list small{font-size:10px;color:#71819a;margin-top:4px}.request-list p{font-size:11px;line-height:1.5}.request-error{color:#b33}.admin-alert-global{margin-bottom:18px}@media(max-width:750px){.admin-layout{grid-template-columns:1fr}.admin-sidebar{padding:12px;flex-direction:row;align-items:center;flex-wrap:wrap}.admin-brand{padding:4px;margin-right:auto}.admin-sidebar>a{padding:9px}.side-bottom{margin:0;border:0;padding:0}.side-bottom span{display:none}.side-bottom button{font-size:0}.admin-main{padding:24px 15px}.editor-foot{align-items:flex-start;flex-direction:column}.admin-main header{align-items:flex-start;gap:10px}}
+// Interface e operações administrativas
+
+import './admin.css';
+import { supabase, supabaseConfigured } from './supabase.js';
+import { createIcons, ShieldCheck, LogIn, Save, LogOut, RefreshCw,
+  AlertCircle, FileText, MessageSquare, BriefcaseBusiness, LayoutDashboard,
+  Package, Wrench, Newspaper, Handshake, Plus, Pencil, Trash2, CheckCircle,
+  XCircle, Users, Settings } from 'lucide';
+ 
+const icons = { ShieldCheck, LogIn, Save, LogOut, RefreshCw, AlertCircle,
+  FileText, MessageSquare, BriefcaseBusiness, LayoutDashboard, Package,
+  Wrench, Newspaper, Handshake, Plus, Pencil, Trash2, CheckCircle,
+  XCircle, Users, Settings };
+ 
+const app = document.querySelector('#adminApp');
+ 
+// Configurações iniciais usadas como referência quando ainda não há registo na base de dados.
+const defaults = {
+  legalName: 'NEXO DELTA TECH — TECNOLOGIA E SERVISOS, LDA',
+  nif: '5003617530',
+  phones: ['+244 940 982 108', '+244 952 103 491'],
+  email: 'info@nexodeltatech.com',
+  location: 'Luanda, Angola',
+  socials: { facebook: '', instagram: '', linkedin: '', tiktok: '', youtube: '' },
+  heroTitle: 'Conectamos tecnologia, pessoas e oportunidades.',
+  heroDescription: 'Soluções digitais, serviços tecnológicos e inovação para empresas e instituições.'
+};
+ 
+// Catálogo dos módulos. Os nomes correspondem às tabelas criadas no SQL.
+const modules = {
+  products: { table: 'admin_products', title: 'Produtos', fields: [
+    { key: 'name', label: 'Nome', required: true },
+    { key: 'category', label: 'Categoria', required: true },
+    { key: 'description', label: 'Descrição', type: 'textarea' }
+  ]},
+  services: { table: 'admin_services', title: 'Serviços', fields: [
+    { key: 'name', label: 'Nome', required: true },
+    { key: 'description', label: 'Descrição', type: 'textarea' }
+  ]},
+  news: { table: 'admin_news', title: 'Notícias', fields: [
+    { key: 'title', label: 'Título', required: true },
+    { key: 'summary', label: 'Resumo', type: 'textarea' },
+    { key: 'body', label: 'Conteúdo', type: 'textarea' }
+  ]},
+  partners: { table: 'admin_partners', title: 'Parceiros', fields: [
+    { key: 'name', label: 'Nome', required: true },
+    { key: 'website', label: 'Website (URL)', type: 'url' },
+    { key: 'description', label: 'Descrição', type: 'textarea' }
+  ]}
+};
+ 
+let currentUser = null;
+let currentModule = 'dashboard';
+ 
+// Escapa texto antes de o inserir no HTML, evitando interpretar conteúdo como marcação.
+function esc(value = '') {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[char]));
+}
+ 
+// Mostra mensagens no topo do painel.
+function notify(message, type = 'success') {
+  const area = document.querySelector('#adminNotice');
+  if (!area) return;
+  area.className = `admin-notice ${type}`;
+  area.textContent = message;
+  area.hidden = false;
+}
+ 
+// Desenha o ecrã de autenticação.
+function drawLogin(message = '') {
+  app.innerHTML = `
+    <main class="admin-login-shell">
+      <section class="admin-login-card">
+        <div class="admin-mark"><i data-lucide="shield-check"></i></div>
+        <span class="admin-kicker">NEXO DELTA TECH</span>
+        <h1>Backoffice</h1>
+        <p>Acesso reservado a administradores autorizados.</p>
+        ${message ? `<div class="admin-notice error">${esc(message)}</div>` : ''}
+        <form id="loginForm">
+          <label>E-mail<input name="email" type="email" autocomplete="username" required></label>
+          <label>Palavra-passe<input name="password" type="password" autocomplete="current-password" required></label>
+          <button class="btn-primary" type="submit"><i data-lucide="log-in"></i> Iniciar sessão</button>
+        </form>
+        <a class="back-link" href="/">Voltar ao website</a>
+      </section>
+    </main>`;
+  refreshIcons();
+  document.querySelector('#loginForm').addEventListener('submit', login);
+}
+ 
+// Autentica com Supabase Auth.
+async function login(event) {
+  event.preventDefault();
+  if (!supabaseConfigured) return drawLogin('O Supabase não está configurado. Verifique as variáveis Vercel.');
+  const form = new FormData(event.currentTarget);
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: form.get('email'), password: form.get('password')
+  });
+  if (error) return drawLogin(error.message);
+  await guard(data.session);
+}
+ 
+// Impede a entrada de contas sem a função administrativa definida no token.
+async function guard(session) {
+  if (!session) return drawLogin();
+  if (session.user.app_metadata?.role !== 'admin') {
+    await supabase.auth.signOut();
+    return drawLogin('Esta conta não tem a função de administrador. Contacte o responsável pelo Supabase.');
+  }
+  currentUser = session.user;
+  drawDashboard();
+}
+ 
+// Cria a estrutura geral do painel. As secções são desenhadas dentro de #adminView.
+function drawDashboard() {
+  app.innerHTML = `
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <div class="admin-brand"><i data-lucide="shield-check"></i>
+          <span>NEXO DELTA TECH<small>PAINEL ADMINISTRATIVO</small></span>
+        </div>
+        <nav class="admin-nav">
+          <button data-view="dashboard" class="nav-item active"><i data-lucide="layout-dashboard"></i> Painel inicial</button>
+          <button data-view="settings" class="nav-item"><i data-lucide="settings"></i> Configurações</button>
+          <button data-view="requests" class="nav-item"><i data-lucide="message-square"></i> Pedidos recebidos</button>
+          <button data-view="products" class="nav-item"><i data-lucide="package"></i> Produtos</button>
+          <button data-view="services" class="nav-item"><i data-lucide="wrench"></i> Serviços</button>
+          <button data-view="news" class="nav-item"><i data-lucide="newspaper"></i> Notícias</button>
+          <button data-view="partners" class="nav-item"><i data-lucide="handshake"></i> Parceiros</button>
+        </nav>
+        <div class="admin-user">
+          <span>${esc(currentUser.email)}</span>
+          <button id="logoutBtn" class="btn-logout"><i data-lucide="log-out"></i> Terminar sessão</button>
+        </div>
+      </aside>
+      <main class="admin-main">
+        <header class="admin-topbar">
+          <div><span class="admin-kicker">GESTÃO INSTITUCIONAL</span><h1>Nexo Delta Tech</h1>
+          <p>Gestão do conteúdo e acompanhamento de pedidos.</p></div>
+          <a class="preview-link" href="/" target="_blank" rel="noopener">Ver website ↗</a>
+        </header>
+        <div id="adminNotice" class="admin-notice" hidden></div>
+        <section id="adminView"></section>
+      </main>
+    </div>`;
+  refreshIcons();
+  document.querySelectorAll('[data-view]').forEach(button =>
+    button.addEventListener('click', () => showView(button.dataset.view)));
+  document.querySelector('#logoutBtn').addEventListener('click', logout);
+  showView('dashboard');
+}
+ 
+// Abre uma secção e marca o respectivo botão no menu.
+function showView(view) {
+  currentModule = view;
+  document.querySelectorAll('[data-view]').forEach(button =>
+    button.classList.toggle('active', button.dataset.view === view));
+  if (view === 'dashboard') return renderDashboard();
+  if (view === 'settings') return renderSettings();
+  if (view === 'requests') return renderRequests();
+  if (modules[view]) return renderModule(view);
+}
+ 
+// Indicadores básicos calculados a partir das tabelas disponíveis.
+async function renderDashboard() {
+  const target = document.querySelector('#adminView');
+  target.innerHTML = `<div class="view-heading"><div><h2>Painel inicial</h2><p>Resumo da actividade administrativa.</p></div></div><div class="stat-grid"><article class="stat-card"><span>Produtos</span><strong id="count-products">—</strong></article><article class="stat-card"><span>Serviços</span><strong id="count-services">—</strong></article><article class="stat-card"><span>Notícias</span><strong id="count-news">—</strong></article><article class="stat-card"><span>Parceiros</span><strong id="count-partners">—</strong></article></div><div class="info-panel"><h3>Bem-vindo ao Backoffice</h3><p>Use o menu para gerir os conteúdos e acompanhar os pedidos recebidos.</p></div>`;
+  for (const key of Object.keys(modules)) {
+    const { count, error } = await supabase.from(modules[key].table).select('*', { count: 'exact', head: true });
+    const node = document.querySelector(`#count-${key}`);
+    if (node) node.textContent = error ? '—' : String(count ?? 0);
+  }
+}
+ 
+// Editor simples do JSON de configurações já existente no projecto.
+async function renderSettings() {
+  const target = document.querySelector('#adminView');
+  target.innerHTML = `<div class="view-heading"><div><h2>Configurações públicas</h2><p>Dados gerais já utilizados pelo website.</p></div><button id="reloadSettings" class="btn-secondary">Recarregar</button></div><div class="form-panel"><label>Configuração JSON<textarea id="settingsJson" spellcheck="false"></textarea></label><p class="helper-text">Campos existentes: legalName, nif, phones, email, location, socials, heroTitle e heroDescription.</p><button id="saveSettings" class="btn-primary"><i data-lucide="save"></i> Guardar alterações</button></div>`;
+  refreshIcons();
+  document.querySelector('#reloadSettings').onclick = loadSettings;
+  document.querySelector('#saveSettings').onclick = saveSettings;
+  await loadSettings();
+}
+async function loadSettings() {
+  const area = document.querySelector('#settingsJson');
+  if (!area) return;
+  const { data, error } = await supabase.from('site_content').select('content').eq('id', 'homepage').maybeSingle();
+  if (error) return notify(error.message, 'error');
+  area.value = JSON.stringify({ ...defaults, ...(data?.content || {}),
+    socials: { ...defaults.socials, ...(data?.content?.socials || {}) } }, null, 2);
+}
+async function saveSettings() {
+  const area = document.querySelector('#settingsJson');
+  let content;
+  try { content = JSON.parse(area.value); }
+  catch { return notify('JSON inválido. Reveja aspas, vírgulas e chavetas.', 'error'); }
+  const { error } = await supabase.from('site_content').upsert({
+    id: 'homepage', content, updated_at: new Date().toISOString()
+  });
+  if (error) return notify(error.message, 'error');
+  notify('Configurações guardadas.');
+}
+ 
+// Consulta as três tabelas de pedidos que já existem no schema original.
+async function renderRequests() {
+  const target = document.querySelector('#adminView');
+  target.innerHTML = `<div class="view-heading"><div><h2>Pedidos recebidos</h2><p>Contactos, propostas e interesse em estágio.</p></div><button id="refreshRequests" class="btn-secondary">Actualizar</button></div><div id="requestGroups" class="request-groups">A carregar pedidos...</div>`;
+  document.querySelector('#refreshRequests').onclick = renderRequests;
+  const groups = [
+    { table: 'contact_messages', title: 'Contactos', statuses: ['received','in_review','answered','closed'] },
+    { table: 'proposal_requests', title: 'Propostas', statuses: ['received','in_review','quoted','accepted','rejected','closed'] },
+    { table: 'internship_interest', title: 'Estágios', statuses: ['received','in_review','contacted','closed'] }
+  ];
+  let html = '';
+  for (const group of groups) {
+    const { data, error } = await supabase.from(group.table)
+      .select('id,name,email,phone,message,status,created_at')
+      .order('created_at', { ascending: false }).limit(50);
+    if (error) {
+      html += `<section class="request-group"><h3>${esc(group.title)}</h3><p class="error-text">${esc(error.message)}</p></section>`;
+      continue;
+    }
+    html += `<section class="request-group"><h3>${esc(group.title)} (${data.length})</h3>`;
+    if (!data.length) html += '<p>Não existem pedidos registados.</p>';
+    for (const item of data) {
+      html += `<article class="request-card">
+        <div class="request-card-head"><strong>${esc(item.name)}</strong><small>${esc(item.email)}</small></div>
+        <p>${esc(item.message)}</p><small>${esc(item.phone || 'Sem telefone')} • ${item.created_at ? new Date(item.created_at).toLocaleString('pt-PT') : ''}</small>
+        <div class="request-actions"><label>Estado<select data-status="${esc(group.table)}" data-id="${esc(item.id)}">
+          ${group.statuses.map(status => `<option value="${status}" ${item.status === status ? 'selected' : ''}>${statusLabel(status)}</option>`).join('')}
+        </select></label><button class="btn-secondary" data-save-status="${esc(group.table)}" data-id="${esc(item.id)}">Guardar estado</button>
+        <a class="btn-link" href="mailto:${encodeURIComponent(item.email)}?subject=${encodeURIComponent('Nexo Delta Tech - resposta ao seu pedido')}">Preparar e-mail</a></div>
+      </article>`;
+    }
+    html += '</section>';
+  }
+  const box = document.querySelector('#requestGroups');
+  if (box) {
+    box.innerHTML = html;
+    box.querySelectorAll('[data-save-status]').forEach(button => button.onclick = () => updateRequestStatus(button.dataset.saveStatus, button.dataset.id));
+  }
+}
+function statusLabel(status) {
+  return ({ received: 'Recebido', in_review: 'Em análise', answered: 'Respondido',
+    closed: 'Fechado', quoted: 'Orçamento enviado', accepted: 'Aceite',
+    rejected: 'Recusado', contacted: 'Contactado' })[status] || status;
+}
+async function updateRequestStatus(table, id) {
+  const select = document.querySelector(`[data-status="${table}"][data-id="${id}"]`);
+  if (!select) return;
+  const { error } = await supabase.from(table).update({ status: select.value }).eq('id', id);
+  if (error) return notify(error.message, 'error');
+  notify('Estado do pedido actualizado.');
+}
+ 
+// Lista e gere produtos, serviços, notícias e parceiros.
+async function renderModule(key) {
+  const config = modules[key];
+  const target = document.querySelector('#adminView');
+  target.innerHTML = `<div class="view-heading"><div><h2>${config.title}</h2><p>Adicionar, editar, publicar ou arquivar registos.</p></div><button id="newRecord" class="btn-primary"><i data-lucide="plus"></i> Novo registo</button></div><div id="moduleFormHost"></div><div id="moduleList" class="record-list">A carregar...</div>`;
+  refreshIcons();
+  document.querySelector('#newRecord').onclick = () => showRecordForm(key);
+  await loadModuleRecords(key);
+}
+async function loadModuleRecords(key) {
+  const config = modules[key];
+  const host = document.querySelector('#moduleList');
+  if (!host) return;
+  const { data, error } = await supabase.from(config.table).select('*').order('created_at', { ascending: false });
+  if (error) { host.innerHTML = `<p class="error-text">${esc(error.message)}</p>`; return; }
+  if (!data.length) { host.innerHTML = '<p class="empty-state">Ainda não existem registos.</p>'; return; }
+  host.innerHTML = data.map(record => `<article class="record-card">
+    <div><strong>${esc(record.name || record.title)}</strong><p>${esc(record.description || record.summary || '')}</p><span class="status-pill">${statusLabel(record.status)}</span></div>
+    <div class="record-actions"><button class="btn-secondary" data-edit="${esc(record.id)}">Editar</button>
+    <button class="btn-danger" data-delete="${esc(record.id)}">Eliminar</button></div>
+  </article>`).join('');
+  host.querySelectorAll('[data-edit]').forEach(button => button.onclick = () =>
+    showRecordForm(key, data.find(item => item.id === button.dataset.edit)));
+  host.querySelectorAll('[data-delete]').forEach(button => button.onclick = () =>
+    deleteRecord(key, button.dataset.delete));
+}
+function showRecordForm(key, record = null) {
+  const config = modules[key];
+  const host = document.querySelector('#moduleFormHost');
+  host.innerHTML = `<form id="recordForm" class="form-panel">
+    <h3>${record ? 'Editar registo' : 'Novo registo'}</h3>
+    ${config.fields.map(field => `<label>${field.label}${field.type === 'textarea'
+      ? `<textarea name="${field.key}" ${field.required ? 'required' : ''}>${esc(record?.[field.key] || '')}</textarea>`
+      : `<input name="${field.key}" type="${field.type || 'text'}" value="${esc(record?.[field.key] || '')}" ${field.required ? 'required' : ''}>`}</label>`).join('')}
+    <label>Estado<select name="status"><option value="draft">Rascunho</option><option value="published">Publicado</option><option value="archived">Arquivado</option></select></label>
+    <div class="form-actions"><button type="submit" class="btn-primary">Guardar</button><button type="button" id="cancelForm" class="btn-secondary">Cancelar</button></div>
+  </form>`;
+  const form = document.querySelector('#recordForm');
+  form.elements.status.value = record?.status || 'draft';
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const payload = Object.fromEntries(new FormData(form).entries());
+    payload.updated_at = new Date().toISOString();
+    if (key === 'news' && payload.status === 'published') payload.published_at = new Date().toISOString();
+    const query = supabase.from(config.table);
+    const result = record ? await query.update(payload).eq('id', record.id) : await query.insert(payload);
+    if (result.error) return notify(result.error.message, 'error');
+    notify('Registo guardado com sucesso.');
+    host.innerHTML = '';
+    await loadModuleRecords(key);
+  };
+  document.querySelector('#cancelForm').onclick = () => { host.innerHTML = ''; };
+}
+async function deleteRecord(key, id) {
+  if (!confirm('Tem a certeza de que pretende eliminar este registo?')) return;
+  const { error } = await supabase.from(modules[key].table).delete().eq('id', id);
+  if (error) return notify(error.message, 'error');
+  notify('Registo eliminado.');
+  await loadModuleRecords(key);
+}
+ 
+// Termina a sessão e regressa ao formulário de entrada.
+async function logout() {
+  await supabase.auth.signOut();
+  currentUser = null;
+  drawLogin();
+}
+ 
+// Actualiza os ícones Lucide sempre que o HTML da interface é redesenhado.
+function refreshIcons() { createIcons({ icons }); }
+ 
+// Arranque: só consulta a sessão quando o Supabase está configurado.
+if (!supabaseConfigured) {
+  drawLogin('O Supabase ainda não está configurado. Configure as variáveis VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY na Vercel.');
+} else {
+  supabase.auth.getSession().then(({ data, error }) => {
+    if (error) return drawLogin(error.message);
+    guard(data.session);
+  });
+}
