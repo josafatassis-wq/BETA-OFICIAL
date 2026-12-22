@@ -8,5 +8,6 @@ export default defineConfig({
         admin: 'admin.html'
       }
     }
+    }
   });
 
